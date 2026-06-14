@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:mobile_sipi4/ui/ubah_ruangan_page.dart';
+import 'package:mobile_sipi4/ui/upload_berkas.dart';
+import 'package:mobile_sipi4/ui/jadwal_page.dart';
+import 'package:mobile_sipi4/ui/peminjaman_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -11,8 +15,16 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'Peminjaman Ruangan',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xff112653),
+        ),
+        useMaterial3: true,
+      ),
+      home: const HomePreviewPage(),
+    );
         // This is the theme of your application.
         //
         // TRY THIS: Try running your application with "flutter run". You'll see
@@ -20,7 +32,7 @@ class MyApp extends StatelessWidget {
         // try changing the seedColor in the colorScheme below to Colors.green
         // and then invoke "hot reload" (save your changes or press the "hot
         // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
+        // the command line tAo start the app).
         //
         // Notice that the counter didn't reset back to zero; the application
         // state is not lost during the reload. To reset the state, use hot
@@ -28,9 +40,82 @@ class MyApp extends StatelessWidget {
         //
         // This works for code too, not just values: Most code changes can be
         // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+    //     colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+    //   ),
+    //   home: const MyHomePage(title: 'Flutter Demo Home Page'),
+    // );
+  }
+}
+class HomePreviewPage extends StatelessWidget {
+  const HomePreviewPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Preview Aplikasi'),
+        backgroundColor: const Color(0xff112653),
+        foregroundColor: Colors.white,
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      body: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          children: [
+            PreviewButton(
+              title: 'Form Ubah Ruangan',
+              page: const UbahRuanganPage(),
+            ),
+            PreviewButton(
+              title: 'Jadwal',
+              page: const JadwalPage(),
+            ),
+            PreviewButton(
+              title: 'Form Peminjaman',
+              page: const PeminjamanPage(),
+            ),
+            PreviewButton(
+              title: 'Upload Berkas',
+              page: const UploadBerkasPage(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class PreviewButton extends StatelessWidget {
+  final String title;
+  final Widget page;
+
+  const PreviewButton({
+    super.key,
+    required this.title,
+    required this.page,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xffffb000),
+          foregroundColor: Colors.black,
+          padding: const EdgeInsets.symmetric(vertical: 14),
+        ),
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => page),
+          );
+        },
+        child: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ),
     );
   }
 }
