@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_sipi4/bloc/login_bloc.dart';
 import 'package:mobile_sipi4/helpers/user_info.dart';
-import 'package:mobile_sipi4/ui/produk_page.dart';
+import 'package:mobile_sipi4/ui/dashboard_page.dart';
 import 'package:mobile_sipi4/ui/registrasi_page.dart';
 import 'package:mobile_sipi4/widget/warning_dialog.dart';
 
@@ -122,7 +122,7 @@ class _LoginPageState extends State<LoginPage> {
         
         if (!mounted) return;
         Navigator.pushReplacement(
-            context, MaterialPageRoute(builder: (context) => const ProdukPage()));
+            context, MaterialPageRoute(builder: (context) => const DashboardPage(role: 1)));
       } else {
         if (!mounted) return;
         showDialog(

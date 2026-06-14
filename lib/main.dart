@@ -6,7 +6,7 @@ import 'package:mobile_sipi4/ui/peminjaman_page.dart';
 
 import 'package:mobile_sipi4/helpers/user_info.dart';
 import 'package:mobile_sipi4/ui/login_page.dart';
-import 'package:mobile_sipi4/ui/produk_page.dart';
+import 'package:mobile_sipi4/ui/dashboard_page.dart';
 
 void main() {
   runApp(const MainApp());
@@ -38,7 +38,7 @@ class _MainAppState extends State<MainApp> {
     
     if (token != null) {
       setState(() {
-        page = const ProdukPage();
+        page = const DashboardPage(role: 1); // Ganti dengan role yang sesuai jika diperlukan
       });
     } 
     else {
