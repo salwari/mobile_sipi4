@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:mobile_sipi4/ui/ubah_ruangan_page.dart';
-import 'package:mobile_sipi4/ui/upload_berkas.dart';
-import 'package:mobile_sipi4/ui/jadwal_page.dart';
-import 'package:mobile_sipi4/ui/peminjaman_page.dart';
-
 import 'package:mobile_sipi4/helpers/user_info.dart';
 import 'package:mobile_sipi4/ui/login_page.dart';
 import 'package:mobile_sipi4/ui/dashboard_page.dart';
+import 'package:mobile_sipi4/ui/registrasi_page.dart';
 
 void main() {
   runApp(const MainApp());
@@ -29,21 +25,19 @@ class _MainAppState extends State<MainApp> {
   @override
   void initState() {
     super.initState();
-    isLogin();
+    checkLoginStatus();
   }
 
-
-  void isLogin() async {
+  void checkLoginStatus() async {
     var token = await UserInfo().getToken();
     
-    if (token != null) {
+    if (token != null && token.isNotEmpty) {
       setState(() {
-        page = const DashboardPage(role: 1); // Ganti dengan role yang sesuai jika diperlukan
+        page = const DashboardPage(role: 1);
       });
-    } 
-    else {
+    } else {
       setState(() {
-        page = const LoginPage();
+        page = const RegistrasiPage();
       });
     }
   }
@@ -51,14 +45,14 @@ class _MainAppState extends State<MainApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Peminjaman Ruangan',
+      title: 'SIPI4 PNC',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
       ),
-      home: page, 
 
+      home: page,
     );
   }
 }

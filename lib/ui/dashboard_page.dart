@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import '../helpers/api_gedung.dart';
 import 'gedung_page.dart';
+import 'package:mobile_sipi4/helpers/user_info.dart';
+import 'package:mobile_sipi4/ui/login_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class DashboardPage extends StatefulWidget {
   final int role;
@@ -28,10 +31,10 @@ class _DashboardPageState extends State<DashboardPage> {
     super.initState();
     _loadUserData();
     _youtubeController = YoutubePlayerController(
-      initialVideoId: 'https://youtu.be/zwAL-mcjDvM?si=y8fs8ugbcC3E2mTn', // Ganti dengan ID video YouTube kampus
+      initialVideoId: 'zwAL-mcjDvM',
       flags: YoutubePlayerFlags(
         autoPlay: true,
-        mute: false,
+        mute: true,
       ),
     );
   }
@@ -48,8 +51,13 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   void _logout() async {
-    // Implement logout logic
-    Navigator.pushReplacementNamed(context, '/login');
+    await UserInfo().logout();
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => const LoginPage()),
+      (route) => false,
+  );
+
   }
 
   @override
@@ -63,7 +71,7 @@ class _DashboardPageState extends State<DashboardPage> {
             padding: const EdgeInsets.all(8.0),
             child: Row(
               children: [
-                Image.asset('assets/image/logo.png', height: 40),
+                Image.asset('assets/images/logo.png', height: 40),
                 const SizedBox(width: 8),
                 IconButton(
                   icon: const Icon(Icons.logout),
@@ -127,7 +135,7 @@ class _DashboardPageState extends State<DashboardPage> {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(8),
                               image: DecorationImage(
-                                image: AssetImage('assets/image/${gedungMenus[index]['image']}'),
+                                image: AssetImage('assets/images/${gedungMenus[index]['image']}'),
                                 fit: BoxFit.cover,
                               ),
                             ),
@@ -135,8 +143,10 @@ class _DashboardPageState extends State<DashboardPage> {
                           const SizedBox(height: 8),
                           Text(
                             gedungMenus[index]['name'],
-                            style: const TextStyle(fontSize: 16),
+                            style: const TextStyle(fontSize: 14),
                             textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
                           ),
                         ],
                       ),

@@ -1,7 +1,7 @@
 class Registrasi {
   int? code;
   bool? error;
-  String? data;
+  dynamic data;
 
   Registrasi({this.code, this.error, this.data});
 

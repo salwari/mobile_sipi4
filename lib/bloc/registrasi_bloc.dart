@@ -11,23 +11,28 @@ class RegistrasiBloc {
   }) async {
     String apiUrl = ApiUrl.registrasi;
 
-    var body = {
-      "nama": nama, 
-      "email": email, 
-      "password": password
-    };
-    
-    print("Menembak langsung ke URL: $apiUrl dengan body: $body");
+    var body = {"nama": nama, "email": email, "password": password};
 
-    var response = await http.post(
-      Uri.parse(apiUrl), 
-      body: body
-    ).timeout(const Duration(seconds: 15)); 
+    print("Menembak langsung ke URL: $apiUrl");
+    print("Dengan body: $body");
 
-    print("CI4 Merespon dengan Status Code: ${response.statusCode}");
-    print("Isi Respon CI4: ${response.body}");
+    try {
+      var response = await http
+          .post(
+            Uri.parse(apiUrl),
+            headers: {"Content-Type": "application/x-www-form-urlencoded"},
+            body: body,
+          )
+          .timeout(const Duration(seconds: 15));
 
-    var jsonObj = json.decode(response.body);
-    return Registrasi.fromJson(jsonObj);
+      print("CI4 Merespon dengan Status Code: ${response.statusCode}");
+      print("Isi Respon CI4: ${response.body}");
+
+      var jsonObj = json.decode(response.body);
+      return Registrasi.fromJson(jsonObj);
+    } catch (e) {
+      print("ERROR di RegistrasiBloc: $e");
+      throw Exception("Gagal memproses respons dari server: $e");
+    }
   }
 }
