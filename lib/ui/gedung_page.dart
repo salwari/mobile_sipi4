@@ -4,12 +4,14 @@ import 'package:mobile_sipi4/model/gedung.dart';
 import 'package:mobile_sipi4/ui/gedung_form.dart';
 import 'package:mobile_sipi4/helpers/user_info.dart';
 import 'package:mobile_sipi4/ui/login_page.dart';
+import 'package:mobile_sipi4/ui/peminjaman_page.dart';
 
 class Gedung extends StatefulWidget {
   final Map<String, dynamic> gedungData;
-  final int role;
+  final int role; 
 
-  const Gedung({Key? key, required this.gedungData, required this.role}) : super(key: key);
+  const Gedung({Key? key, required this.gedungData, required this.role})
+      : super(key: key);
 
   @override
   _GedungState createState() => _GedungState();
@@ -21,12 +23,26 @@ class _GedungState extends State<Gedung> {
   Map<String, List<dynamic>> ruanganData = {};
   final ApiGedung _apiGedung = ApiGedung();
   bool isLoading = true;
+  int? currentRole; 
 
   @override
   void initState() {
     super.initState();
+    _loadCurrentRole(); 
     _setupTabs();
     _loadRuanganData();
+  }
+
+  void _loadCurrentRole() async {
+    int? savedRole = await UserInfo.getRole();
+    setState(() {
+      if (widget.role == 0 || widget.role == 2) {
+        currentRole = widget.role;
+      } else {
+        currentRole = savedRole ?? -1;
+      }
+      print('Gedung currentRole: $currentRole'); // debug
+    });
   }
 
   void _logout() async {
@@ -98,9 +114,86 @@ class _GedungState extends State<Gedung> {
       }
     }
 
+    void _navigateToDetail(MGedung ruangan) {
+    if (currentRole == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Role belum dimuat, coba lagi')),
+      );
+      return;
+    }
+
+    if (currentRole == 0) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => RuanganForm(
+            role: currentRole!,
+            isEditing: true,
+            kode: ruangan.kode,
+            lantai: ruangan.lantai,
+            ruanganData: ruangan.toJson(),
+          ),
+        ),
+      ).then((result) {
+        if (result != null && result is Map && result['refresh'] == true) {
+          _loadRuanganData();
+        }
+      });
+    } else if (currentRole == 2) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => PeminjamanPage(
+            ruanganData: ruangan.toJson(),
+          ),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Anda tidak memiliki akses ke halaman ini')),
+      );
+    }
+  }
+
     setState(() {
       isLoading = false;
     });
+  }
+
+  // Fungsi navigasi untuk ikon chevron
+  void _navigateToDetail(MGedung ruangan) {
+    if (widget.role == 0) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => RuanganForm(
+            role: widget.role,
+            isEditing: true,
+            kode: ruangan.kode,
+            lantai: ruangan.lantai,
+            ruanganData: ruangan.toJson(),
+          ),
+        ),
+      ).then((result) {
+        if (result != null && result is Map && result['refresh'] == true) {
+          _loadRuanganData();
+        }
+      });
+    } else if (widget.role == 2) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => PeminjamanPage(
+            ruanganData: ruangan.toJson(),
+          ),
+        ),
+      );
+    } else {
+      // Jika role tidak dikenali, bisa tampilkan snackbar atau tidak melakukan apa-apa
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Anda tidak memiliki akses ke halaman ini')),
+      );
+    }
   }
 
   @override
@@ -221,7 +314,7 @@ class _GedungState extends State<Gedung> {
                       return Container(
                         margin: const EdgeInsets.only(bottom: 12.0),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFBBF24), // Oranye
+                          color: const Color(0xFFFBBF24),
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
                             BoxShadow(
@@ -234,7 +327,7 @@ class _GedungState extends State<Gedung> {
                         child: ListTile(
                           contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
                           title: Text(
-                            ruangan.nama, // Menggunakan dot notation model (ruangan.nama)
+                            ruangan.nama, 
                             style: const TextStyle(
                               color: Colors.black,
                               fontWeight: FontWeight.bold,
@@ -244,7 +337,7 @@ class _GedungState extends State<Gedung> {
                           subtitle: Padding(
                             padding: const EdgeInsets.only(top: 4.0),
                             child: Text(
-                              ruangan.nomor, // Menggunakan dot notation model (ruangan.nomor)
+                              ruangan.nomor, 
                               style: const TextStyle(
                                 color: Colors.black,
                                 fontWeight: FontWeight.bold,
@@ -252,38 +345,15 @@ class _GedungState extends State<Gedung> {
                               ),
                             ),
                           ),
-                          trailing: const Icon(
-                            Icons.chevron_right,
-                            color: Colors.black,
-                            size: 26,
+                          trailing: GestureDetector(
+                            onTap: () => _navigateToDetail(ruangan),
+                            child: const Icon(
+                              Icons.chevron_right,
+                              color: Colors.black,
+                              size: 26,
+                            ),
                           ),
-                          onTap: () {
-                            if (widget.role == 0) {
-                              Navigator.push(context,
-                                MaterialPageRoute(
-                                  builder: (context) => RuanganForm(
-                                    role: widget.role, isEditing: true, kode: ruangan.kode, lantai: ruangan.lantai, ruanganData: ruangan.toJson(),
-                                  ),
-                                ),
-                              ).then((result) {
-                                if (result != null && result is Map && result['refresh'] == true) {
-                                  _loadRuanganData();
-                                  String targetKode = result['kode'].toString();
-                                  int targetLantai = int.parse(result['lantai'].toString());
-                                  for (int i = 0; i < tabs.length; i++) {
-                                    if (_getKodeFromTab(i) == targetKode && _getLantaiFromTab(i) == targetLantai) {
-                                      setState(() { selectedTab = i; });
-                                      break;
-                                    }
-                                  }
-                                }
-                              });
-                            } else if (widget.role == 2) {
-                              Navigator.pushNamed(context,  '/peminjaman',  arguments: ruangan.toJson());
-                            } else if (widget.role == 3) {
-                              return;
-                            }
-                          },
+
                         ),
                       );
                     },

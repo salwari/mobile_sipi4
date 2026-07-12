@@ -1,255 +1,194 @@
 import 'package:flutter/material.dart';
-// import 'package:mobile_sipi4/helpers/api_service.dart';
+import 'package:mobile_sipi4/bloc/peminjaman_bloc.dart';
+import 'package:mobile_sipi4/model/peminjaman.dart';
+import 'package:mobile_sipi4/ui/detail_jadwal_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mobile_sipi4/helpers/user_info.dart';
+import 'package:mobile_sipi4/ui/login_page.dart';
+import 'package:mobile_sipi4/ui/dashboard_page.dart';
 
-class JadwalPage extends StatelessWidget {
-  const JadwalPage({super.key});
+class JadwalPage extends StatefulWidget {
+  const JadwalPage({super.key, required this.currentRole});
+  final int currentRole;
 
-    final List<Map<String, String>> jadwalDummy = const [
-    {
-      'tanggal': '11.11.2025',
-      'ruangan': 'Ruang Kelas IL2',
-      'jam': '07.00 - 15.00 WIB',
-      'gedung': 'GTI',
-    },
-    {
-      'tanggal': '11.11.2025',
-      'ruangan': 'Ruang Kelas IL2',
-      'jam': '07.00 - 15.00 WIB',
-      'gedung': 'GTI',
-    },
-    {
-      'tanggal': '11.11.2025',
-      'ruangan': 'Ruang Kelas IL2',
-      'jam': '07.00 - 15.00 WIB',
-      'gedung': 'GTI',
-    },
-  ];
+  @override
+  State<JadwalPage> createState() => _JadwalPageState();
+}
 
-  // @override
-  // State<JadwalPage> createState() => _JadwalPageState();
+class _JadwalPageState extends State<JadwalPage> {
+  String _username = 'User';
+  String currentTab = 'Jadwal';
+  final _searchCtrl = TextEditingController();
 
+  @override
+  void initState() {
+    super.initState();
+    _loadUsername();
+  }
 
-// class _JadwalPageState extends State<JadwalPage> {
-//   late Future<List<dynamic>> jadwalFuture;
+  void _loadUsername() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _username = prefs.getString('username') ?? 'User';
+    });
+  }
 
-//   @override
-//   void initState() {
-//     super.initState();
-//     jadwalFuture = ApiService.getJadwal();
-//   }
- @override
+  void _logout() async {
+    await UserInfo().logout();
+    if (!mounted) return;
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => const LoginPage()),
+      (route) => false,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    const Color accentOrange = Color(0xFFF9A825);
+    
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Hi, Username!',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-              ),
-              const SizedBox(height: 20),
-              Row(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leadingWidth: 0,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: IconButton(
+              icon: const Icon(Icons.logout_rounded, color: Colors.black, size: 28),
+              onPressed: _logout,
+            ),
+          ),
+        ],
+      ),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/gedung_a.png',
+              fit: BoxFit.cover,
+              color: Colors.white.withOpacity(0.4),
+              colorBlendMode: BlendMode.modulate,
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.account_circle, size: 48, color: Colors.black),
+                      const SizedBox(width: 12),
+                      Text('Hi, $_username!', style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Container(
+                    decoration: BoxDecoration(color: const Color(0xFFF0F0F0), borderRadius: BorderRadius.circular(100)),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => setState(() => currentTab = 'Jadwal'),
+                            child: _buildTabButton('Jadwal', currentTab == 'Jadwal', accentOrange),
+                          ),
+                        ),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              Navigator.pushReplacement(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => DashboardPage(),
+                                ),
+                              );
+                            },
+                            child: _buildTabButton('Dashboard', currentTab == 'Dashboard', accentOrange),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: FutureBuilder<List<Peminjaman>>(
+                    future: PeminjamanBloc.getPeminjaman(),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                        return const Center(child: Text('Tidak ada jadwal.'));
+                      }
+                      return ListView.builder(
+                        itemCount: snapshot.data!.length,
+                        itemBuilder: (context, index) => itemJadwal(snapshot.data![index]),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTabButton(String title, bool isSelected, Color accentColor) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(
+        color: isSelected ? accentColor : Colors.transparent,
+        borderRadius: BorderRadius.circular(50),
+      ),
+      child: Center(
+        child: Text(
+          title,
+          style: TextStyle(color: Colors.black, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal),
+        ),
+      ),
+    );
+  }
+
+  Widget itemJadwal(Peminjaman peminjaman) {
+    return GestureDetector(
+      onTap: () {
+        if (widget.currentRole == 0 || widget.currentRole == 1) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => DetailJadwalPage(peminjaman: peminjaman)),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Akses ditolak.')));
+        }
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: const Color(0xffffb000), borderRadius: BorderRadius.circular(12)),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {},
-                      child: const Text('Dashboard'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xffffb000),
-                      ),
-                      child: const Text('Jadwal'),
-                    ),
-                  ),
+                  Text(peminjaman.nomorRuangan ?? 'No Ruangan', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text(peminjaman.namaRuangan ?? 'Nama Ruangan'),
                 ],
               ),
-              const SizedBox(height: 14),
-              TextField(
-                decoration: InputDecoration(
-                  hintText: 'Search by date',
-                  prefixIcon: const Icon(Icons.search),
-                  filled: true,
-                  fillColor: const Color(0xffeeeeee),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(20),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: jadwalDummy.length,
-                  itemBuilder: (context, index) {
-                    final item = jadwalDummy[index];
-
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xffffb000),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '${item['tanggal']}\n${item['ruangan']}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            '${item['jam']}\n${item['gedung']}',
-                            textAlign: TextAlign.right,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                            ),
-                          ),
-                          const Icon(Icons.chevron_right),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
+            ),
+            const Icon(Icons.arrow_forward_ios, size: 18),
+          ],
         ),
       ),
     );
   }
 }
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       body: Stack(
-//         children: [
-//           Opacity(
-//             opacity: 0.25,
-//             child: Image.asset(
-//               'assets/bg_kampus.jpg',
-//               width: double.infinity,
-//               height: double.infinity,
-//               fit: BoxFit.cover,
-//             ),
-//           ),
-//           SafeArea(
-//             child: Padding(
-//               padding: const EdgeInsets.all(18),
-//               child: Column(
-//                 crossAxisAlignment: CrossAxisAlignment.start,
-//                 children: [
-//                   const Text(
-//                     'Hi, Username!',
-//                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-//                   ),
-//                   const SizedBox(height: 20),
-//                   Row(
-//                     children: [
-//                       Expanded(
-//                         child: OutlinedButton(
-//                           onPressed: () {},
-//                           child: const Text('Dashboard'),
-//                         ),
-//                       ),
-//                       const SizedBox(width: 8),
-//                       Expanded(
-//                         child: ElevatedButton(
-//                           onPressed: () {},
-//                           style: ElevatedButton.styleFrom(
-//                             backgroundColor: Color(0xffffb000),
-//                           ),
-//                           child: const Text('Jadwal'),
-//                         ),
-//                       ),
-//                     ],
-//                   ),
-//                   const SizedBox(height: 14),
-//                   TextField(
-//                     decoration: InputDecoration(
-//                       hintText: 'Search by date',
-//                       prefixIcon: const Icon(Icons.search),
-//                       filled: true,
-//                       fillColor: Colors.white,
-//                       border: OutlineInputBorder(
-//                         borderRadius: BorderRadius.circular(20),
-//                         borderSide: BorderSide.none,
-//                       ),
-//                     ),
-//                   ),
-//                   const SizedBox(height: 14),
-//                   Expanded(
-//                     child: FutureBuilder<List<dynamic>>(
-//                       future: jadwalFuture,
-//                       builder: (context, snapshot) {
-//                         if (snapshot.connectionState == ConnectionState.waiting) {
-//                           return const Center(child: CircularProgressIndicator());
-//                         }
-
-//                         if (snapshot.hasError) {
-//                           return const Center(child: Text('Gagal memuat jadwal'));
-//                         }
-
-//                         final data = snapshot.data ?? [];
-
-//                         return ListView.builder(
-//                           itemCount: data.length,
-//                           itemBuilder: (context, index) {
-//                             final item = data[index];
-
-//                             return Container(
-//                               margin: const EdgeInsets.only(bottom: 10),
-//                               padding: const EdgeInsets.all(12),
-//                               decoration: BoxDecoration(
-//                                 color: const Color(0xffffb000),
-//                                 borderRadius: BorderRadius.circular(8),
-//                               ),
-//                               child: Row(
-//                                 children: [
-//                                   Expanded(
-//                                     child: Text(
-//                                       '${item['tanggal']}\n${item['nama_ruangan']}',
-//                                       style: const TextStyle(
-//                                         fontWeight: FontWeight.bold,
-//                                         fontSize: 12,
-//                                       ),
-//                                     ),
-//                                   ),
-//                                   Text(
-//                                     '${item['jam_mulai']} - ${item['jam_selesai']}\n${item['kode_gedung']}',
-//                                     textAlign: TextAlign.right,
-//                                     style: const TextStyle(
-//                                       fontWeight: FontWeight.bold,
-//                                       fontSize: 12,
-//                                     ),
-//                                   ),
-//                                   const Icon(Icons.chevron_right),
-//                                 ],
-//                               ),
-//                             );
-//                           },
-//                         );
-//                       },
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }

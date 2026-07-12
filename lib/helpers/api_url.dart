@@ -6,6 +6,8 @@ class ApiUrl {
   static const String login = baseUrl + '/login';
   static const String listProduk = baseUrl + '/produk';
   static const String createProduk = baseUrl + '/produk';
+  static const String createPeminjaman = baseUrl+ '/peminjaman';
+  static const String listPeminjaman = baseUrl+ '/peminjaman';
 
   static String updateProduk(int id) {
     return baseUrl + '/produk/' + id.toString() + '/update';

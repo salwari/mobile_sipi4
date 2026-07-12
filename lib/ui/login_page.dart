@@ -3,7 +3,6 @@ import 'package:mobile_sipi4/bloc/login_bloc.dart';
 import 'package:mobile_sipi4/helpers/user_info.dart';
 import 'package:mobile_sipi4/ui/dashboard_page.dart';
 import 'package:mobile_sipi4/ui/registrasi_page.dart';
-// import 'package:mobile_sipi4/ui/lupa_password_page.dart'; // Pastikan file ini sudah dibuat
 import 'package:mobile_sipi4/widget/warning_dialog.dart';
 
 class LoginPage extends StatefulWidget {
@@ -36,7 +35,6 @@ class _LoginPageState extends State<LoginPage> {
               color: Colors.white.withOpacity(0.4),
             ),
           ),
-          
           Center(
             child: SingleChildScrollView(
               child: Column(
@@ -55,7 +53,6 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 30),
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
@@ -170,7 +167,7 @@ class _LoginPageState extends State<LoginPage> {
       alignment: Alignment.centerRight,
       child: TextButton(
         onPressed: () {
-          //
+          // TODO: implement lupa password
         },
         style: TextButton.styleFrom(
           padding: EdgeInsets.zero,
@@ -264,10 +261,15 @@ class _LoginPageState extends State<LoginPage> {
         await UserInfo().setToken(value.token.toString());
         await UserInfo().setUserID(int.parse(value.userID.toString()));
         await UserInfo.setUsername(_usernameTextboxController.text);
-        
+
+        int role = value.role ?? 0; 
+        await UserInfo.setRole(role);
+
         if (!mounted) return;
         Navigator.pushReplacement(
-            context, MaterialPageRoute(builder: (context) => const DashboardPage(role: 1)));
+          context,
+          MaterialPageRoute(builder: (_) => const DashboardPage()),
+        );
       } else {
         if (!mounted) return;
         showDialog(

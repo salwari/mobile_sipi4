@@ -33,7 +33,7 @@ class _MainAppState extends State<MainApp> {
     
     if (token != null && token.isNotEmpty) {
       setState(() {
-        page = const DashboardPage(role: 1);
+        page = const DashboardPage();
       });
     } else {
       setState(() {
