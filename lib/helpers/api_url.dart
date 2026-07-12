@@ -1,5 +1,5 @@
 class ApiUrl {
-  static const String baseUrl = 'http://127.0.0.1:8080/ci4_mobile_sipi4/public';
+  static const String baseUrl = 'http://localhost:8080';
   // static const String baseUrl = 'http://192.168.137.26:8081';
 
   static const String registrasi = baseUrl + '/registrasi';

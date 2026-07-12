@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-class ApiService {
-  static const String baseUrl = 'http://your-server.com/ci4_mobile_sipi4/api';
+class ApiGedung {
+  static const String baseUrl = 'http://localhost:8080';
   final FlutterSecureStorage _storage = FlutterSecureStorage();
 
   Future<String?> getToken() async {
@@ -18,7 +18,6 @@ class ApiService {
     };
   }
 
-  // Get all gedung
   Future<List<dynamic>> getGedung() async {
     final response = await http.get(
       Uri.parse('$baseUrl/gedung'),
@@ -26,42 +25,41 @@ class ApiService {
     );
 
     if (response.statusCode == 200) {
-      return json.decode(response.body);
+      final Map<String, dynamic> responseData = json.decode(response.body);
+      return responseData['data'] ?? []; 
     } else {
       throw Exception('Failed to load gedung');
     }
   }
 
-  // Get gedung by kode and lantai
   Future<List<dynamic>> getGedungByKodeAndLantai(String kode, int lantai) async {
     final response = await http.get(
-      Uri.parse('$baseUrl/gedung/kode/$kode/lantai/$lantai'),
+      Uri.parse('$baseUrl/gedung/kode/$kode/$lantai'),
       headers: await _getHeaders(),
     );
 
     if (response.statusCode == 200) {
-      return json.decode(response.body);
+      final Map<String, dynamic> responseData = json.decode(response.body);
+      return responseData['data'] ?? []; 
     } else {
       throw Exception('Failed to load gedung');
     }
   }
 
-  // Create ruangan
   Future<Map<String, dynamic>> createRuangan(Map<String, dynamic> data) async {
     final response = await http.post(
-      Uri.parse('$baseUrl/gedung'),
+      Uri.parse('$baseUrl/gedung/'),
       headers: await _getHeaders(),
       body: json.encode(data),
     );
 
-    if (response.statusCode == 201) {
-      return json.decode(response.body);
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return json.decode(response.body) as Map<String, dynamic>;
     } else {
       throw Exception('Failed to create ruangan');
     }
   }
 
-  // Update ruangan
   Future<Map<String, dynamic>> updateRuangan(int id, Map<String, dynamic> data) async {
     final response = await http.put(
       Uri.parse('$baseUrl/gedung/$id'),
@@ -69,14 +67,24 @@ class ApiService {
       body: json.encode(data),
     );
 
-    if (response.statusCode == 200) {
-      return json.decode(response.body);
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return json.decode(response.body) as Map<String, dynamic>;
     } else {
       throw Exception('Failed to update ruangan');
     }
   }
 
-  // Get user profile
+  Future<void> deleteRuangan(int id) async {
+    final response = await http.delete(
+      Uri.parse('$baseUrl/gedung/$id'),
+      headers: await _getHeaders(),
+    );
+
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw Exception('Failed to delete ruangan');
+    }
+  }
+
   Future<Map<String, dynamic>> getUserProfile() async {
     final response = await http.get(
       Uri.parse('$baseUrl/user/profile'),

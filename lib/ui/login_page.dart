@@ -170,10 +170,7 @@ class _LoginPageState extends State<LoginPage> {
       alignment: Alignment.centerRight,
       child: TextButton(
         onPressed: () {
-          // Navigator.push(
-          //   context,
-          //   MaterialPageRoute(builder: (context) => const LupaPasswordPage()),
-          // );
+          //
         },
         style: TextButton.styleFrom(
           padding: EdgeInsets.zero,
@@ -266,6 +263,7 @@ class _LoginPageState extends State<LoginPage> {
       if (value.code == 200) {
         await UserInfo().setToken(value.token.toString());
         await UserInfo().setUserID(int.parse(value.userID.toString()));
+        await UserInfo.setUsername(_usernameTextboxController.text);
         
         if (!mounted) return;
         Navigator.pushReplacement(

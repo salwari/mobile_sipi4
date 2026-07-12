@@ -21,6 +21,18 @@ class UserInfo {
     return pref.getInt("userID");
   }
 
+  static Future<bool> setUsername(String value) async {
+    final SharedPreferences pref = await SharedPreferences.getInstance();
+    bool status = await pref.setString("username", value); 
+    return status;
+  }
+
+  static Future<String?> getUsername() async {
+  final SharedPreferences pref = await SharedPreferences.getInstance();
+  String? val = pref.getString("username");
+  return val;
+}
+
   Future logout() async {
     final SharedPreferences pref = await SharedPreferences.getInstance();
     pref.clear();

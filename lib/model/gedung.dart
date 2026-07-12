@@ -1,11 +1,11 @@
-class Gedung {
+class MGedung {
   final int id;
   final String nama;
   final String nomor;
   final String kode;
   final int lantai;
 
-  Gedung({
+  MGedung({
     required this.id,
     required this.nama,
     required this.nomor,
@@ -13,13 +13,13 @@ class Gedung {
     required this.lantai,
   });
 
-  factory Gedung.fromJson(Map<String, dynamic> json) {
-    return Gedung(
-      id: json['id'],
-      nama: json['nama'],
-      nomor: json['nomor'],
-      kode: json['kode'],
-      lantai: json['lantai'],
+  factory MGedung.fromJson(Map<String, dynamic> json) {
+    return MGedung(
+      id: json['id'] is int ? json['id'] : int.tryParse(json['id'].toString()) ?? 0,
+      nama: json['nama'] ?? '',
+      nomor: json['nomor'] ?? '',
+      kode: json['kode'] ?? '',
+      lantai: json['lantai'] is int ? json['lantai'] : int.tryParse(json['lantai'].toString()) ?? 0,
     );
   }
 
